@@ -2,6 +2,7 @@
   "name": "querysafe-mcp",
   "version": "0.1.0",
   "description": "A guarded MCP server that lets Claude and other AI agents query your SQLite or Postgres database read-only, with table allowlists, column redaction, row limits and an audit log.",
+  "mcpName": "io.github.dvchinx/querysafe-mcp",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

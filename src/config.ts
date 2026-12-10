@@ -1,4 +1,7 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
+import { DEMO_POLICY } from "./demo.ts";
 
 export interface Config {
   /** SQLite file path or a postgres:// URL. */
@@ -13,9 +16,12 @@ export interface Config {
   host: string;
   port: number;
   httpToken?: string;
+  /** Use (and create if missing) the bundled demo database. */
+  demo: boolean;
 }
 
 export const USAGE = `Usage: querysafe-mcp <database> [options]
+       querysafe-mcp --demo        Try it with a sample coffee-shop database
 
   <database>                SQLite file path or postgres://user:pass@host/db
                             (or set QUERYSAFE_DATABASE)
@@ -57,19 +63,21 @@ export function loadConfig(argv: string[], env: NodeJS.ProcessEnv = process.env)
       http: { type: "boolean" },
       host: { type: "string" },
       port: { type: "string" },
+      demo: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
   if (values.help) return "help";
 
-  const database = positionals[0] ?? env.QUERYSAFE_DATABASE;
-  if (!database) throw new Error("Missing <database>. Run with --help for usage.");
+  const demo = values.demo ?? false;
+  const database = positionals[0] ?? env.QUERYSAFE_DATABASE ?? (demo ? join(tmpdir(), "querysafe-demo", "shop.db") : undefined);
+  if (!database) throw new Error("Missing <database>. Run with --help for usage, or try --demo.");
 
   return {
     database,
-    allowTables: list(values["allow-tables"] ?? env.QUERYSAFE_ALLOW_TABLES),
+    allowTables: list(values["allow-tables"] ?? env.QUERYSAFE_ALLOW_TABLES) ?? (demo ? DEMO_POLICY.allowTables : undefined),
     denyColumns: list(values["deny-columns"] ?? env.QUERYSAFE_DENY_COLUMNS) ?? [],
-    redactColumns: list(values["redact-columns"] ?? env.QUERYSAFE_REDACT_COLUMNS) ?? [],
+    redactColumns: list(values["redact-columns"] ?? env.QUERYSAFE_REDACT_COLUMNS) ?? (demo ? DEMO_POLICY.redactColumns : []),
     maxRows: int(values["max-rows"] ?? env.QUERYSAFE_MAX_ROWS, 200, "--max-rows"),
     timeoutMs: int(values["timeout-ms"] ?? env.QUERYSAFE_TIMEOUT_MS, 5000, "--timeout-ms"),
     auditLog: values["audit-log"] ?? env.QUERYSAFE_AUDIT_LOG,
@@ -77,6 +85,7 @@ export function loadConfig(argv: string[], env: NodeJS.ProcessEnv = process.env)
     host: values.host ?? env.QUERYSAFE_HOST ?? "127.0.0.1",
     port: int(values.port ?? env.QUERYSAFE_PORT, 3333, "--port"),
     httpToken: env.QUERYSAFE_HTTP_TOKEN || undefined,
+    demo,
   };
 }
 

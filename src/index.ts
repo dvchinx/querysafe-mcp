@@ -6,6 +6,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { fileAudit } from "./audit.ts";
 import { type Config, loadConfig, redactUrl, USAGE } from "./config.ts";
+import { createDemoDb } from "./demo.ts";
 import { PostgresDriver } from "./drivers/postgres.ts";
 import { SqliteDriver } from "./drivers/sqlite.ts";
 import type { Driver } from "./drivers/types.ts";
@@ -73,6 +74,10 @@ async function main(): Promise<void> {
   if (cfg === "help") {
     console.error(USAGE);
     return;
+  }
+  if (cfg.demo && !existsSync(cfg.database)) {
+    createDemoDb(cfg.database);
+    log(`created demo database at ${cfg.database}`);
   }
   const policy = new Policy(cfg);
   const driver = createDriver(cfg, policy);

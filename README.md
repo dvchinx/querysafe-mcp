@@ -25,36 +25,24 @@ Connecting an AI agent straight to a database is one prompt injection away from 
 | **Audit log** | Every tool call, including blocked ones, appended to a JSONL file. |
 | **HTTP + auth** | Optional Streamable HTTP transport behind a bearer token, for shared or remote use. |
 
-## Quick start (2 minutes, with the demo database)
+## Quick start (1 minute, with the demo database)
+
+`--demo` creates a sample coffee-shop database (400 customers, ~1,600 orders, plus a `staff_salaries` table the agent must not see) and applies a demo policy.
+
+**Claude Code:**
 
 ```bash
-git clone https://github.com/dvchinx/querysafe-mcp && cd querysafe-mcp
-npm install && npm run build
-npm run seed            # creates demo/shop.db: a coffee shop with customers, orders and staff salaries
+claude mcp add querysafe -- npx -y querysafe-mcp --demo
 ```
 
-Add it to **Claude Code**:
-
-```bash
-claude mcp add querysafe -- node "$PWD/dist/index.js" "$PWD/demo/shop.db" \
-  --allow-tables customers,products,orders,order_items,order_totals \
-  --redact-columns email,phone \
-  --audit-log "$PWD/audit.jsonl"
-```
-
-Or to **Claude Desktop** (`claude_desktop_config.json`):
+**Claude Desktop** (`claude_desktop_config.json`):
 
 ```json
 {
   "mcpServers": {
     "querysafe": {
-      "command": "node",
-      "args": [
-        "/absolute/path/to/querysafe-mcp/dist/index.js",
-        "/absolute/path/to/querysafe-mcp/demo/shop.db",
-        "--allow-tables", "customers,products,orders,order_items,order_totals",
-        "--redact-columns", "email,phone"
-      ]
+      "command": "npx",
+      "args": ["-y", "querysafe-mcp", "--demo"]
     }
   }
 }
@@ -66,10 +54,10 @@ Then ask something like *"What's our monthly revenue trend this year?"* or *"Whi
 
 ```bash
 # SQLite
-node dist/index.js ./app.db --allow-tables orders,products --deny-columns users.password_hash
+npx -y querysafe-mcp ./app.db --allow-tables orders,products --deny-columns users.password_hash
 
 # PostgreSQL (use a read-only role, see below)
-node dist/index.js "postgres://agent:secret@db.internal:5432/app" \
+npx -y querysafe-mcp "postgres://agent:secret@db.internal:5432/app" \
   --allow-tables orders,products,customers --redact-columns email,phone --max-rows 500
 ```
 
@@ -131,6 +119,8 @@ ALTER ROLE agent SET default_transaction_read_only = on;
 ## Development
 
 ```bash
+git clone https://github.com/dvchinx/querysafe-mcp && cd querysafe-mcp && npm install
+npm run seed             # demo/shop.db for local testing
 npm test                 # unit + MCP end-to-end tests (Node's built-in runner, no build needed)
 npm run typecheck
 
