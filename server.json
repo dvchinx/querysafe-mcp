@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.dvchinx/querysafe-mcp",
+  "title": "QuerySafe",
+  "description": "Read-only, policy-guarded SQL for AI agents: SQLite/Postgres with allowlists, redaction, audit log.",
+  "repository": {
+    "url": "https://github.com/dvchinx/querysafe-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "querysafe-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        { "name": "QUERYSAFE_DATABASE", "description": "SQLite file path or postgres:// URL (use a read-only role)", "isRequired": true, "isSecret": true, "format": "string" },
+        { "name": "QUERYSAFE_ALLOW_TABLES", "description": "Comma-separated tables the agent may read (default: all)", "isRequired": false, "format": "string" },
+        { "name": "QUERYSAFE_DENY_COLUMNS", "description": "Comma-separated columns that can never be read (table.column or column)", "isRequired": false, "format": "string" },
+        { "name": "QUERYSAFE_REDACT_COLUMNS", "description": "Comma-separated PII columns: NULL on SQLite, blocked on Postgres", "isRequired": false, "format": "string" },
+        { "name": "QUERYSAFE_MAX_ROWS", "description": "Max rows returned per query (default 200)", "isRequired": false, "format": "string" }
+      ]
+    }
+  ]
+}
