@@ -1,0 +1,57 @@
+{
+  "name": "querysafe-mcp",
+  "version": "0.1.0",
+  "description": "A guarded MCP server that lets Claude and other AI agents query your SQLite or Postgres database read-only, with table allowlists, column redaction, row limits and an audit log.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "seed": "node scripts/seed-demo.ts",
+    "start": "node src/index.ts",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "sql",
+    "sqlite",
+    "postgres",
+    "ai-agents",
+    "read-only"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "node-sql-parser": "^5.4.0",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "typescript": "^7.0.2"
+  },
+  "bin": {
+    "querysafe-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "author": "Jesús Flórez (https://github.com/dvchinx)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dvchinx/querysafe-mcp.git"
+  },
+  "homepage": "https://github.com/dvchinx/querysafe-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/dvchinx/querysafe-mcp/issues"
+  }
+}
